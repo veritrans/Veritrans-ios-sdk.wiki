@@ -1,68 +1,64 @@
+Veritrans SDK is a library that simplifies the process of making transactions on Veritrans Payment gateway.
 
-## Overview
-Veritrans SDK is a library that simplifies the process of making transactions on [Veritrans Payment gateway](https://veritrans.co.id).
+Transaction Flow
 
-### Transaction Flow
+There are three parties involved in the payment process for making a payment:
 
-![Transaction Flow Figure](http://docs.veritrans.co.id/images/vtdirect-mobile-flow.png "Transaction Flow Figure")
+Merchant Server Backen (Implemented by the app author)
+Customers (Who are making the payment on their mobile devices)
+Veritrans(Payment Processor)
+Transaction Flow Figure
 
-There are four parties involved in the payment process for making a payment:
-* Merchant
-* Customers
-* Veritrans(Payment Processor)
-* Banks
+Steps in a mobile transaction
 
-This is how the Mobile SDK works
+Checkout: Mobile app send Customers details and Payment Request (purchased product details) to merchant Snap server.
+Redirect Checkout : Merchant Server redirect the checkout data to merchant Snap Server.
+Provide Token : Snap server provide response an authentication_token to merchant server.
+Redirect Token : Merchant Server redirect authentication_token from Snap server to Mobile app
+Get Payment option : Mobile App get available payment options by sendingauthentication_token to Snap server
+Provide Transaction Options : Snap Server provide response transaction options to mobile apps.
+Pay : user pay the transaction
+Charge transaction : Mobile Apps charge the payment by sending transaction request and authentication_token to Snap token
+Provide Charge Response : Snap Server send the charge response to mobile app.
+Notify Transaction : Snap Server notify the tansaction status to merchant Snap server.
+Payment types Supported
 
-1. **Click Pay**: Customers enter credit card details on your mobile application, and press the button `PAY` to complete the payment.
-2. **Sending data**: When customers press the button `PAY`, our mobile SDK will incorporate sensitive credit card information with a key client. The combined data is sent to the Veritrans server that is exchanged into *onetime-token* ( "token").
-3. **Getting Token**: Veritrans Token will return the application to customers android phone. Token will be valid for **3 minutes** at a regular credit card transactions and **10 minutes** if the feature is 3D Secure is used. Token cannot be used again if the expired time was passed.
-4. **Sending Token**: Then Token is sent to merchant server. Please note, merchant will only receive a token in as the exchange for credit card details. **Merchant should not store or process information from credit cards**. This ensures that the merchant is PCI-DSS compliant.
-5. **Request Charge**: Merchant server requests a charge transaction to Veritrans using Token plus some other information (example: customer details, product details, address).
-6. **Transaction Response Handling**: Veritrans returns the response status of the transaction, such as: Capture, Settlement
-7. **Transaction information**: Merchant tells the transaction results to customers, ie.The purchase is confirmed.
+Credit/Debit Cards - Support for making payments via credit cards and or debit cards using our two-clicks feature. We support Visa, Mastercard, American Express and JCB
+Mandiri ClickPay
+CIMB Clicks
+ePay BRI
+Indosat Dompetku
+Mandiri e-Cash
+Bank Transfer - Support payment using Permata Virtual Account and BCA Virtual Account.
+Mandiri Bill Payment
+Indomaret - Payment via convenience Stores
+BCA Klikpay
+KlikBCA
+Kiosan
+Other features
 
-### Payment types Supported
-1. Credit/Debit - Support for making payments via credit cards and or debit cards using our one-click or two-clicks feature
-2. Mandiri ClickPay -
-3. CIMB Clicks -
-4. ePay BRI  -
-5. Indosat Dompetku -
-6. Mandiri e-Cash  -
-7. Bank Transfer   - Support payment using Permata Virtual Account and BCA Virtual Account.
-8. Mandiri Bill Payment
-9. Indomaret - Payment via convenience Stores
-10. BCA Klikpay
-11. KlikBCA
+Offers - supports offers like BIN Promos, Discounts , Installments, etc.
+Register Card : Securely store the credit card tokens with the merchants for seamless payment experience
+Supported Modes
 
-### Other features
-1. Offers - supports offers like BIN Promos, Discounts , Installments,  etc.
-2. Register Card : Securely store the credit card tokens with the merchants for seamless payment experience
+UI flow (Recommended) : We provide the drop in User interface for making transactions on all the payment types supported by Veritrans. Watch the video for the default UI flow example.
+Core flow : We provide an API only implementation for all payment types, This allows users to Bring your own UI to the mobile App.
+Prerequisites
 
+Please familiarize yourself with our documentation
+Create a merchant account in MAP
+Setup your merchant accounts settings, in particular Notification URL.
+Checkout the Veritrans SDK Demo App and walk through the implementation.
+Checkout the Veritrans Merchant server Reference Implementation, and walk through the API's that you may need to implement on your backend server.
+Security Aspects
 
-### Supported Modes
-1. *UI flow* (Recommended) : We provide the drop in User interface for making transactions on all the payment types supported by Veritrans. Watch the [video](link) for the default UI flow example. 
-2. *Core flow* : We provide an API only implementation for all payment types, This allows users to `Bring your own UI` to the mobile App. 
+There are 2 seperate keys CLIENT_KEY and SERVER_KEY (available on MAP)
+CLIENT_KEY is used for tokenizing the credit card. It can only be used from the Client(mobile device)
+SERVER_KEY is used for acquiring the token from the Veritrans server. It is not to be used from the device, all API requests that use the SERVER_KEY need to be made from the Merchant Server.
+We use strong encryption for making connections to Merchant server, please make sure it has valid https Certificate.
+Please be careful logging payment related information to the logs(especialy when using Core flow).
+Following are configurable parameters of sdk that can be used while performing transaction -
 
-### Prerequsites
-
-1. Please familiarize yourself with our [documentation](http://docs.veritrans.co.id/en/welcome/index.html)
-2. Create a merchant account in [MAP](https://my.veritrans.co.id)
-3. Setup your merchant accounts settings, in particular Notification URL.
-4. Checkout the [Veritrans SDK Demo App](https://github.com/veritrans/veritrans-android-example) and walk through the implementation.
-5. Checkout the [Veritrans Merchant server Reference Implementation](https://github.com/veritrans/mobile-merchant-server), and walk through the API's that you may need to implement on your backend server.
-
-### Security Aspects
-
-* There are 2 seperate keys *CLIENT_KEY* and *SERVER_KEY* (available on [MAP](https://my.veritrans.co.id))
-  * CLIENT_KEY is used for tokenizing the credit card. It can only be used from the Client(mobile device)
-  * SERVER_KEY is *not* to be used from the Device, all API requests that use the SERVER_KEY need to be made from the Merchant Server.
-* We use strong encryption for making connections to Merchant server, please make sure it has valid https Certificate.
-* Please be careful logging payment related information to the Logs(especialy when using Core flow).
-
-
-Following are  configurable parameters of sdk that can be used while performing transaction -
-
-1. Merchant server Endpoint- url of server to which transaction data will be sent. This will also be referred to as a merchant server
-2. Transaction details - contains payment information like amount, order Id, payment method etc.
-3. Veritrans Client Key - token that specified by merchant server to enable the transaction using `credit card`. Available on the [MAP](https://my.veritrans.co.id)
+Merchant server Endpoint- url of server to which transaction data will be sent. This will also be referred to as a merchant server
+Transaction details - contains payment information like amount, order Id, payment method etc.
+Veritrans Client Key - token that specified by merchant server to enable the transaction using credit card. Available on the MAP
